@@ -1,24 +1,33 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, mergeConfig } from 'vite'
+import { defineConfig as defineVitestConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
 
-export default defineConfig({
-  plugins: [vue()],
+const viteConfig = defineConfig({
+  plugins: [
+    vue(),
+    vueDevTools(),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  test: {
-    environment: 'jsdom',
-    exclude: [
-      'e2e/**',
-      'node_modules/**',
-      '**/node_modules/**'
-    ],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'html'],
-    }
-  },
 })
+
+export default mergeConfig(
+  viteConfig,
+  defineVitestConfig({
+    test: {
+      environment: 'jsdom',
+      include: ['tests/**/*.spec.ts'],
+      exclude: ['e2e/**', 'node_modules/**'],
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'html'],
+        include: ['src/**'],
+      },
+    },
+  }),
+)
